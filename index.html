@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>For Engy ❤️</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body dir="rtl">
+
+  <canvas id="confettiCanvas"></canvas>
+  <audio id="bgMusic" loop preload="auto">
+    <source src="images/music.mp3" type="audio/mpeg">
+    <source src="images/music.m4a" type="audio/mp4">
+  </audio>
+  <button type="button" class="music-btn" id="musicBtn" onclick="toggleMusic()"></button>
+
+  <!-- SCREEN 1 -->
+  <div id="screen1" class="screen active">
+    <div class="open-text" data-i18n="open_it" id="openText">Open it</div>
+    <div class="premium-envelope" id="envelopeBtn" role="button" aria-label="Open envelope" onclick="openEnvelope()">
+      <img src="images/env-closed.webp" alt="" class="env-art env-closed-art" id="envClosedArt" draggable="false">
+      <img src="images/env-open.webp" alt="" class="env-art env-open-art" id="envOpenArt" draggable="false">
+    </div>
+  </div>
+
+  <!-- SCREEN 2 -->
+  <div id="screen2" class="screen">
+    <div class="floating-hearts" id="hearts2"></div>
+    <div class="letter-container letter-premium">
+      <div class="heart-seal-top">
+        <img src="images/red-heart-wax.webp" alt="" class="wax-img" draggable="false">
+      </div>
+      <div class="parchment parchment-premium">
+        <div class="letter-title" data-i18n="letter_title">TO MY FAV PERSON</div>
+        <div class="letter-line"></div>
+        <div class="letter-body" id="letterBody"></div>
+        <button type="button" class="btn btn-next-soft" id="letterNextBtn" style="display:none" data-i18n="next" onclick="goToScreen(3)">next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3 -->
+  <div id="screen3" class="screen">
+    <div class="premium-envelope-open">
+      <img src="images/env-open.webp" alt="" class="env-open-full" draggable="false">
+    </div>
+    <div class="password-panel">
+      <div class="secret-label" data-i18n="enter_secret">ENTER THE SECRET WORD</div>
+      <input type="text" class="password-input" id="passwordInput" data-i18n="password_placeholder" placeholder="اكتبي كلمة السر..." autocomplete="off">
+      <div class="error-msg" id="errorMsg" data-i18n="password_wrong">كلمة السر غلط 💔</div>
+      <button type="button" class="btn btn-open-it" data-i18n="open_btn" onclick="checkPassword()">open it</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4 -->
+  <div id="screen4" class="screen">
+    <div class="story-header">
+      <div class="story-title" data-i18n="our_story">Our Story</div>
+      <div class="names">Marwan <span class="heart">♥</span> Engy</div>
+      <div class="story-subtitle" data-i18n="story_subtitle">المكان الصغير اللي بيجمع حكايتنا</div>
+    </div>
+
+    <!-- Counter -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="our_beginning">بدايتنا</div>
+      <div class="card-line"></div>
+      <div class="counter-grid">
+        <div class="counter-box"><div class="counter-value" id="days">0</div><div class="counter-label" data-i18n="day">يوم</div></div>
+        <div class="counter-box"><div class="counter-value" id="hours">0</div><div class="counter-label" data-i18n="hour">ساعة</div></div>
+        <div class="counter-box"><div class="counter-value" id="minutes">0</div><div class="counter-label" data-i18n="minute">دقيقة</div></div>
+        <div class="counter-box"><div class="counter-value" id="seconds">0</div><div class="counter-label" data-i18n="second">ثانية</div></div>
+      </div>
+      <div class="counter-text" data-i18n="counter_text">كل ثانية بتعدي وإنتِ في قلبي</div>
+    </div>
+
+    <!-- Dates -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="important_dates">أهم التواريخ بتاعتنا</div>
+      <div class="card-line"></div>
+      <div class="date-item"><div class="date-dot"></div><div><div class="date-value">❤️ 2008-01-9</div><div class="date-desc" data-i18n="birthday_desc">وطبعا مقدرش أنسى عيد ميلادك 🎂</div></div></div>
+      <div class="date-item"><div class="date-dot"></div><div><div class="date-value">❤️ 2026-11-25</div><div class="date-desc" data-i18n="start_desc">اليوم اللي بدأت فيه حكايتنا</div></div></div>
+    </div>
+
+    <!-- Long Franco message (kept as original) -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="long_msg_title">Ahla Message L Ahla Wahda</div>
+      <div class="card-line"></div>
+      <div style="text-align:center;font-size:1.05rem;color:#3d2b1f;line-height:1.85;padding:10px 8px;direction:ltr">
+        <br>
+        ❤️
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="details_title">حاجات مش بتتقال 🤍</div>
+      <div class="card-line"></div>
+      <ul class="details-list">
+        <li class="detail-item"><div class="detail-num">1</div><div class="detail-text" data-i18n="detail1">ضحكتك لما بتكوني مستغربة حاجة</div></li>
+        <li class="detail-item"><div class="detail-num">2</div><div class="detail-text" data-i18n="detail2">طريقة ما بتقوليش بحبك إلا لما تكوني متأكدة</div></li>
+        <li class="detail-item"><div class="detail-num">3</div><div class="detail-text" data-i18n="detail3">إنك بتزعلي بهدوء</div></li>
+        <li class="detail-item"><div class="detail-num">4</div><div class="detail-text" data-i18n="detail4">المكالمات اللي كنا بنقعد فيها ساعات</div></li>
+        <li class="detail-item"><div class="detail-num">5</div><div class="detail-text" data-i18n="detail5">حتى وأنتِ زعلانة كنتي بتفكري فيا</div></li>
+        <li class="detail-item"><div class="detail-num">6</div><div class="detail-text" data-i18n="detail6">صوتك أول ما بتردّي على المكالمة</div></li>
+      </ul>
+    </div>
+
+    <!-- Voice notes: from me + from her -->
+    <div class="free-section vn-card">
+      <div class="card-title" data-i18n="voice_title">رسائل صوتية</div>
+      <div class="card-line"></div>
+      <div class="vn-chat">
+        <!-- from him (Marwan) - outgoing -->
+        <div class="vn-row vn-out">
+          <div class="vn-bubble vn-mine" id="vnBubble0" onclick="toggleVoiceNote(0)">
+            <button type="button" class="vn-play" aria-label="play"></button>
+            <div class="vn-wave" id="vnWave0">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="vn-meta"><span class="vn-dur" id="vnDur0">0:00</span></div>
+          </div>
+          <div class="vn-avatar vn-avatar-me" title="Marwan">M</div>
+        </div>
+        <div class="vn-label vn-label-out">منّي</div>
+
+        <!-- from her (Engy) - incoming -->
+        <div class="vn-row vn-in">
+          <div class="vn-avatar vn-avatar-her" title="Engy">E</div>
+          <div class="vn-bubble vn-hers" id="vnBubble1" onclick="toggleVoiceNote(1)">
+            <button type="button" class="vn-play" aria-label="play"></button>
+            <div class="vn-wave" id="vnWave1">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              <i></i><i></i><i></i><i></i><i></i>
+            </div>
+            <div class="vn-meta"><span class="vn-dur" id="vnDur1">0:00</span></div>
+          </div>
+        </div>
+        <div class="vn-label vn-label-in">منها</div>
+      </div>
+      <div class="vn-hint">دوسي على أي رسالة عشان تسمعيها</div>
+      <audio id="voiceAudio0" preload="metadata">
+        <source src="images/voice.mp3" type="audio/mpeg">
+        <source src="images/voice.m4a" type="audio/mp4">
+      </audio>
+      <audio id="voiceAudio1" preload="metadata">
+        <source src="images/voice2.mp3" type="audio/mpeg">
+        <source src="images/voice2.m4a" type="audio/mp4">
+      </audio>
+    </div>
+
+    <!-- Secret locked -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="secret_title">رسالة مقفولة 🔒</div>
+      <div class="card-line"></div>
+      <div class="secret-lock" id="secretLock">
+        <div class="secret-lock-icon"></div>
+        <div style="font-size:.95rem;color:#5c2a2a;margin-bottom:8px;line-height:1.5" data-i18n-html="secret_hint">الرسالة دي مش هتفتح غير بكلمة<br>إحنا الاتنين بس اللي نعرفها</div>
+        <input type="text" class="secret-input" id="secretInput" data-i18n="secret_placeholder" placeholder="اكتبي الكلمة..." autocomplete="off">
+        <div class="secret-error" id="secretError" data-i18n="secret_error">الكلمة مش مظبوطة</div>
+        <button type="button" class="btn" style="margin-top:12px" data-i18n="secret_open" onclick="checkSecret()">open it</button>
+      </div>
+      <div class="secret-content" id="secretContent" data-i18n-html="secret_body"></div>
+    </div>
+
+    <!-- Why love -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="why_love">ليش بحبك 💕</div>
+      <div class="card-line"></div>
+      <div class="reasons-grid">
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">❤️</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason1">ضحكتك</div></div>
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">💗</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason2">عيونك</div></div>
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">💖</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason3">بتفهميني</div></div>
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">🤍</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason4">وجودك</div></div>
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">💕</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason5">صوتك</div></div>
+        <div class="reason-card" onclick="revealReason(this)"><div class="heart-icon">💘</div><div class="reason-hint" data-i18n="tap_here">دوسي هنا</div><div class="reason-text" data-i18n="reason6">الجزء الأحلى</div></div>
+      </div>
+    </div>
+
+    <!-- Open when -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="open_when">افتحي لما... 💌</div>
+      <div class="card-line"></div>
+      <div class="open-when-list">
+        <div class="open-when-item"><div class="open-when-header" onclick="toggleOpenWhen(this)"><span data-i18n="when_sad">افتحي لما تكوني زعلانة</span><span class="arrow">▼</span></div><div class="open-when-body"><div class="open-when-content" data-i18n="when_sad_msg"></div></div></div>
+        <div class="open-when-item"><div class="open-when-header" onclick="toggleOpenWhen(this)"><span data-i18n="when_miss">افتحي لما تفتكريني</span><span class="arrow">▼</span></div><div class="open-when-body"><div class="open-when-content" data-i18n="when_miss_msg"></div></div></div>
+        <div class="open-when-item"><div class="open-when-header" onclick="toggleOpenWhen(this)"><span data-i18n="when_bday">افتحي في يوم عيد ميلادك</span><span class="arrow">▼</span></div><div class="open-when-body"><div class="open-when-content" data-i18n="when_bday_msg"></div></div></div>
+        <div class="open-when-item"><div class="open-when-header" onclick="toggleOpenWhen(this)"><span data-i18n="when_love">افتحي لما تحتاجي تسمعي بحبك</span><span class="arrow">▼</span></div><div class="open-when-body"><div class="open-when-content" data-i18n="when_love_msg"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="quiz_title">كويز صغير 💭</div>
+      <div class="card-line"></div>
+      <div id="quizContainer">
+        <div class="quiz-question" id="quizQuestion"></div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-nav">
+          <button type="button" id="quizPrev" data-i18n="quiz_prev" onclick="changeQuiz(-1)" disabled>السابق</button>
+          <button type="button" id="quizNext" data-i18n="quiz_next" onclick="changeQuiz(1)">التالي</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dreams -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="dreams">أحلامنا مع بعض ✨</div>
+      <div class="card-line"></div>
+      <ul class="dreams-list">
+        <li class="dream-item"><span class="dream-icon">🌍</span><span class="dream-text" data-i18n="dream1"></span></li>
+        <li class="dream-item"><span class="dream-icon">🏠</span><span class="dream-text" data-i18n="dream2"></span></li>
+        <li class="dream-item"><span class="dream-icon">📸</span><span class="dream-text" data-i18n="dream3"></span></li>
+        <li class="dream-item"><span class="dream-icon">☕</span><span class="dream-text" data-i18n="dream4"></span></li>
+        <li class="dream-item"><span class="dream-icon">💍</span><span class="dream-text" data-i18n="dream5"></span></li>
+      </ul>
+    </div>
+
+    <!-- Map -->
+    <div class="free-section">
+      <div class="card-title" data-i18n="map_title">خريطة ذكرياتنا 🗺️</div>
+      <div class="card-line"></div>
+      <div class="map-container">
+        <div class="map-bg"></div>
+        <div class="map-grid"></div>
+        <button type="button" class="map-pin" style="top:16%;left:18%" onclick="showMapPlace(0)" data-index="0">
+          <span class="pin-dot"></span>
+          <span class="pin-label">الجامعة 🎓</span>
+        </button>
+        <button type="button" class="map-pin" style="top:32%;left:52%" onclick="showMapPlace(1)" data-index="1">
+          <span class="pin-dot"></span>
+          <span class="pin-label">مول العرب 🛍️</span>
+        </button>
+        <button type="button" class="map-pin" style="top:52%;left:26%" onclick="showMapPlace(2)" data-index="2">
+          <span class="pin-dot"></span>
+          <span class="pin-label">أول خروج ❤️</span>
+        </button>
+        <button type="button" class="map-pin" style="top:62%;left:62%" onclick="showMapPlace(3)" data-index="3">
+          <span class="pin-dot"></span>
+          <span class="pin-label">العربية 🚗</span>
+        </button>
+        <button type="button" class="map-pin" style="top:20%;left:70%" onclick="showMapPlace(4)" data-index="4">
+          <span class="pin-dot"></span>
+          <span class="pin-label">المكالمات 📞</span>
+        </button>
+      </div>
+      <div class="map-info" id="mapInfo">
+        <div class="map-info-title" data-i18n="map_tap">دوسي على أي مكان</div>
+        <div class="map-info-text" data-i18n="map_tap_sub">كل نقطة ليها ذكرى</div>
+      </div>
+      <div class="map-hint" data-i18n="map_hint">اضغطي على المكان عشان تشوفي الذكرى</div>
+    </div>
+
+    <!-- Polaroid stack (reference style) -->
+    <div class="polaroid-section">
+      <div class="polaroid-title" data-i18n="memories">ذكرياتنا ❤️</div>
+      <div class="polaroid-stack" id="polaroidStack">
+        <div class="polaroid" data-src="images/photo2.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo2.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo1.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo1.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo3.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo3.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo4.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo4.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo5.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo5.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo6.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo6.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/photo7.jpg" data-type="img">
+          <div class="polaroid-inner"><img src="images/photo7.jpg" alt="" draggable="false"></div>
+        </div>
+        <div class="polaroid" data-src="images/video1.mp4" data-type="video">
+          <div class="polaroid-inner"><video src="images/video1.mp4" muted playsinline preload="metadata"></video><span class="pol-play">▶</span></div>
+        </div>
+        <div class="polaroid" data-src="images/video2.mp4" data-type="video">
+          <div class="polaroid-inner"><video src="images/video2.mp4" muted playsinline preload="metadata"></video><span class="pol-play">▶</span></div>
+        </div>
+        <div class="polaroid" data-src="images/video3.mp4" data-type="video">
+          <div class="polaroid-inner"><video src="images/video3.mp4" muted playsinline preload="metadata"></video><span class="pol-play">▶</span></div>
+        </div>
+        <div class="polaroid" data-src="images/video4.mp4" data-type="video">
+          <div class="polaroid-inner"><video src="images/video4.mp4" muted playsinline preload="metadata"></video><span class="pol-play">▶</span></div>
+        </div>
+      </div>
+      <div class="polaroid-hint">اسحبي عشان تشوفي باقي الصور</div>
+    </div>
+
+    <div class="lightbox" id="lightbox" hidden>
+      <button type="button" class="lightbox-close" id="lightboxClose" aria-label="close">×</button>
+      <img id="lightboxImg" alt="" hidden>
+      <video id="lightboxVideo" controls playsinline hidden></video>
+    </div>
+
+    <!-- Our Song player -->
+    <div class="free-section song-card">
+      <div class="card-title" data-i18n="our_song">أغنيتنا</div>
+      <div class="card-line"></div>
+      <div class="song-player">
+        <button type="button" class="song-play" id="songPlayBtn" onclick="toggleSongPlay()" aria-label="Play"></button>
+        <div class="song-progress-wrap">
+          <div class="song-time" id="songCurrent">0:00</div>
+          <input type="range" class="song-range" id="songRange" min="0" max="100" value="0" step="0.1">
+          <div class="song-time" id="songDuration">0:00</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+
+  <script src="js/i18n.js"></script>
+  <script src="js/app.js"></script>
+
+    <!-- Map place modal -->
+    <div class="map-modal" id="mapModal" hidden>
+      <div class="map-modal-backdrop" onclick="closeMapModal()"></div>
+      <div class="map-modal-card" id="mapModalCard">
+        <button type="button" class="map-modal-close" onclick="closeMapModal()" aria-label="close">×</button>
+        <img class="map-modal-img" id="mapModalImg" alt="">
+        <div class="map-modal-title" id="mapModalTitle"></div>
+        <div class="map-modal-text" id="mapModalText"></div>
+      </div>
+    </div>
+
+</body>
+</html>
