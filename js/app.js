@@ -446,99 +446,138 @@ function initPolaroidStack() {
   if (!n) return;
 
   let index = 0;
-  let startX = 0;
+  let drag = 0;          // مقدار السحب (بعدد الكروت)
+  let startX = 0, lastX = 0, lastT = 0, speed = 0;
   let dragging = false;
   let moved = false;
+  let opened = false;    // الصور لسه متجمعة لحد ما توصل للقسم
+  let onScreen = false;
+  const STEP = 90;       // كل كام بكسل سحب = صورة
 
-  // slight random base rotations for organic feel
   const baseRot = cards.map((_, i) => ((i % 5) - 2) * 2.2);
 
   function layout() {
+    const center = index - drag;
     cards.forEach((card, i) => {
-      let offset = i - index;
-      // wrap for infinite-ish feel optional - no, linear
-      // only show nearby
+      const offset = i - center;
       const abs = Math.abs(offset);
-      if (abs > 3) {
-        card.classList.add('is-hidden');
-        card.setAttribute('data-pos', '99');
-        return;
-      }
-      card.classList.remove('is-hidden');
-      card.setAttribute('data-pos', String(offset));
+      const near = Math.max(0, 1 - abs); // 1 للصورة اللي في النص
+      card.classList.toggle('is-hidden', abs > 3.4);
 
-      const x = offset * 72; // px shift
-      const y = Math.abs(offset) * 6;
-      const rot = baseRot[i] + offset * 7;
-      const scale = offset === 0 ? 1 : (1 - abs * 0.08);
-      const z = 10 - abs;
+      const x = opened ? offset * 74 : 0;
+      const y = opened ? abs * 12 - near * 8 : i * 1.5;
+      const rot = opened ? baseRot[i] * (1 - near) + offset * 6 : baseRot[i] * 2;
+      const scale = 1 - Math.min(abs, 3) * 0.09 + near * 0.03;
+      const turn = opened ? Math.max(-1.5, Math.min(1.5, offset)) * -16 : 0;
 
-      card.style.zIndex = String(z);
+      card.style.zIndex = String(100 - Math.round(abs * 10));
       card.style.transform =
-        'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) rotate(' + rot + 'deg) scale(' + scale + ')';
-      card.style.opacity = offset === 0 ? '1' : String(Math.max(0.4, 1 - abs * 0.18));
+        'translate(-50%, -50%) translate3d(' + x + 'px, ' + y + 'px, 0) ' +
+        'rotate(' + rot + 'deg) rotateY(' + turn + 'deg) scale(' + scale + ')';
+      card.style.opacity = String(Math.max(0, Math.min(1, 3.4 - abs)));
+      card.style.filter = 'brightness(' + Math.max(0.45, 1 - abs * 0.18) + ')';
     });
   }
 
-  function go(dir) {
-    const next = index + dir;
-    if (next < 0 || next >= n) return;
-    index = next;
-    layout();
+  // الفيديو اللي في النص بس هو اللي يشتغل (من غير صوت)
+  function setActive() {
+    cards.forEach((card, i) => {
+      const active = opened && i === index;
+      card.classList.toggle('is-active', active);
+      const v = card.querySelector('video');
+      if (!v) return;
+      if (active && onScreen) v.play().catch(() => {});
+      else v.pause();
+    });
   }
 
   function onStart(x) {
     dragging = true;
     moved = false;
-    startX = x;
+    startX = lastX = x;
+    lastT = performance.now();
+    speed = 0;
+    stack.classList.add('dragging');
   }
   function onMove(x) {
     if (!dragging) return;
-    if (Math.abs(x - startX) > 12) moved = true;
+    const now = performance.now();
+    speed = (x - lastX) / Math.max(1, now - lastT);
+    lastX = x; lastT = now;
+    const dx = x - startX;
+    if (Math.abs(dx) > 8) moved = true;
+    drag = dx / STEP;
+    // مقاومة خفيفة عند أول وآخر صورة
+    const c = index - drag;
+    if (c < 0) drag = index + (drag - index) * 0.25;
+    if (c > n - 1) drag = index - (n - 1) + (drag - (index - (n - 1))) * 0.25;
+    layout();
   }
-  function onEnd(x) {
+  function onEnd() {
     if (!dragging) return;
     dragging = false;
-    const dx = x - startX;
-    if (dx < -40) go(1);
-    else if (dx > 40) go(-1);
+    stack.classList.remove('dragging');
+    let target = Math.round(index - drag);
+    // سحبة سريعة وقصيرة تقلب صورة
+    if (target === index && moved && Math.abs(speed) > 0.3 && performance.now() - lastT < 120) {
+      target += speed < 0 ? 1 : -1;
+    }
+    index = Math.max(0, Math.min(n - 1, target));
+    drag = 0;
+    layout();
+    setActive();
   }
 
-  stack.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    onStart(e.touches[0].clientX);
-  }, { passive: true });
-  stack.addEventListener('touchmove', e => {
-    if (e.touches.length !== 1) return;
-    onMove(e.touches[0].clientX);
-  }, { passive: true });
-  stack.addEventListener('touchend', e => {
-    const x = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : startX;
-    onEnd(x);
-  }, { passive: true });
-
-  stack.addEventListener('mousedown', e => {
-    e.preventDefault();
+  stack.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
     onStart(e.clientX);
   });
-  window.addEventListener('mousemove', e => { if (dragging) onMove(e.clientX); });
-  window.addEventListener('mouseup', e => { if (dragging) onEnd(e.clientX); });
+  window.addEventListener('pointermove', e => onMove(e.clientX));
+  window.addEventListener('pointerup', onEnd);
+  window.addEventListener('pointercancel', onEnd);
+  stack.addEventListener('dragstart', e => e.preventDefault());
 
   cards.forEach((card, i) => {
     card.addEventListener('click', () => {
       if (moved) return;
-      // if not center, bring to center first
       if (i !== index) {
         index = i;
         layout();
+        setActive();
         return;
       }
       openLightbox(card.getAttribute('data-src'), card.getAttribute('data-type') || 'img');
     });
   });
 
+  cards.forEach(card => {
+    const v = card.querySelector('video');
+    if (!v) return;
+    v.addEventListener('playing', () => card.classList.add('is-playing'));
+    v.addEventListener('pause', () => card.classList.remove('is-playing'));
+  });
+
   layout();
+
+  // لما توصل للقسم الصور تتفرد
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      onScreen = entries[0].isIntersecting;
+      if (onScreen && !opened && entries[0].intersectionRatio >= 0.45) {
+        opened = true;
+        index = Math.min(2, n - 1);
+        stack.classList.add('opening');
+        layout();
+        setTimeout(() => stack.classList.remove('opening'), 1200);
+      }
+      setActive();
+    }, { threshold: [0, 0.45] }).observe(stack);
+  } else {
+    opened = true; onScreen = true; layout(); setActive();
+  }
 }
+
+let resumeSong = false; // الأغنية كانت شغالة قبل الفيديو؟
 
 function openLightbox(src, type) {
   const lb = document.getElementById('lightbox');
@@ -546,6 +585,13 @@ function openLightbox(src, type) {
   const vid = document.getElementById('lightboxVideo');
   if (!lb) return;
   if (type === 'video') {
+    // وقف أغنية الموقع والرسائل الصوتية وقت الفيديو
+    const song = document.getElementById('bgMusic');
+    resumeSong = !!song && !song.paused;
+    song?.pause();
+    musicPlaying = false;
+    document.getElementById('musicBtn')?.classList.remove('playing');
+    stopAllVoiceNotes();
     if (img) img.hidden = true;
     if (vid) { vid.hidden = false; vid.src = src; vid.play().catch(()=>{}); }
   } else {
@@ -560,6 +606,8 @@ function closeLightbox() {
   const vid = document.getElementById('lightboxVideo');
   if (vid) { vid.pause(); vid.removeAttribute('src'); }
   if (lb) lb.hidden = true;
+  // رجّع الأغنية لو كانت شغالة
+  if (resumeSong) { resumeSong = false; tryPlayMusic(); }
   document.body.style.overflow = '';
 }
 
