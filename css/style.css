@@ -2272,3 +2272,10 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
 .polaroid-section{overflow:hidden}
 .polaroid-stack,.polaroid-stack *{touch-action:pan-y}
 .polaroid.is-hidden{visibility:hidden}
+
+/* تثبيت إضافي للآيفون: مفيش أي سحب بالعرض خالص */
+@supports (overflow:clip){
+  html,body{overflow-x:clip}
+  #screen4{overflow-x:clip !important;overflow-y:visible !important}
+  .polaroid-section{overflow:clip}
+}
