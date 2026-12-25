@@ -2227,3 +2227,48 @@ body[dir="ltr"] .form-group-edit{text-align:left}
 @media (prefers-reduced-motion:reduce){
   .map-modal-card,.map-modal.open .map-modal-card{transform:none;transition:opacity .2s ease}
 }
+
+/* ===== أنيميشن الصور ===== */
+.polaroid{
+  transition:transform .6s cubic-bezier(.2,.9,.25,1.15), opacity .4s ease;
+}
+.polaroid-stack.opening .polaroid{
+  transition:transform 1s cubic-bezier(.2,.9,.25,1.2), opacity .6s ease;
+}
+.polaroid-stack.dragging .polaroid{transition:none}
+.polaroid-inner{transition:box-shadow .4s ease}
+/* الصورة اللي في النص بتطفو وعليها لمعة */
+.polaroid.is-active .polaroid-inner{
+  animation:polFloat 4s ease-in-out infinite;
+  box-shadow:0 18px 38px rgba(0,0,0,.5), 0 0 28px rgba(198,163,101,.35);
+}
+.polaroid.is-active .polaroid-inner::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(115deg, transparent 38%, rgba(255,255,255,.38) 50%, transparent 62%);
+  transform:translateX(-120%);
+  animation:polShine 4s ease-in-out .5s infinite;
+  pointer-events:none;
+}
+@keyframes polFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes polShine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+/* تكبير ناعم لما تفتح الصورة */
+.lightbox:not([hidden]) img,
+.lightbox:not([hidden]) video{animation:lbZoom .45s cubic-bezier(.2,.9,.25,1.12)}
+@keyframes lbZoom{from{opacity:0;transform:scale(.7) rotate(-4deg)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  .polaroid.is-active .polaroid-inner,
+  .polaroid.is-active .polaroid-inner::after{animation:none}
+}
+
+/* علامة التشغيل تختفي والفيديو شغال */
+.pol-play{transition:opacity .35s ease}
+.polaroid.is-playing .pol-play{opacity:0}
+
+/* ===== الصفحة ثابتة والصور بس اللي تتحرك ===== */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+#screen4{overflow-x:hidden !important;overscroll-behavior-x:none;touch-action:pan-y}
+.polaroid-section{overflow:hidden}
+.polaroid-stack,.polaroid-stack *{touch-action:pan-y}
+.polaroid.is-hidden{visibility:hidden}
