@@ -2279,3 +2279,21 @@ html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
   #screen4{overflow-x:clip !important;overflow-y:visible !important}
   .polaroid-section{overflow:clip}
 }
+
+/* ===== الجزء اللي فوق وتحت لما تشد الشاشة ===== */
+html{
+  background-color:#320509 !important;
+  background-image:linear-gradient(rgba(33,3,10,.35),rgba(33,3,10,.35)),url('../images/burgundy-paper.webp') !important;
+  background-size:cover !important;
+  background-position:center !important;
+}
+body{background:transparent !important}
+html,body{overscroll-behavior:none}
+/* شاشة الظرف ثابتة خالص */
+#screen1.screen.active{
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  touch-action:none;
+}
